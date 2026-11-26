@@ -1,0 +1,3 @@
+# Core implementations use Python 3.8+ standard library (math, random, collections).
+# NumPy is listed for optional matrix/numerical verification and array operations.
+numpy>=1.24.0

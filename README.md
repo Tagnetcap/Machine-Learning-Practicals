@@ -155,10 +155,3 @@ Predicted Marks for Study_Hours = 5.0000 -> 72.5000
 
 ---
 
-## Why From Scratch?
-
-Implementing each algorithm manually using loops, lists, dictionaries, and explicit mathematical formulas builds a clear understanding of:
-- How closed-form solutions (OLS, Normal Equation) compare with iterative optimization (Gradient Descent, Backpropagation).
-- How impurity and information metrics (Entropy, Information Gain, Gini Impurity) drive tree splits.
-- How distance metrics and density thresholds govern unsupervised grouping.
-- How covariance matrices and eigenvectors reduce feature dimensionality in PCA.

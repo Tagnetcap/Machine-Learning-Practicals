@@ -1,0 +1,1839 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=0.65in,headheight=12pt]{geometry}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\usepackage{float}
+\usepackage{titlesec}
+
+\graphicspath{{assets/}{./}}
+
+\definecolor{navyblue}{RGB}{20,45,95}
+\definecolor{codebg}{RGB}{247,248,250}
+\definecolor{codeborder}{RGB}{210,215,222}
+\definecolor{kwcolor}{RGB}{0,75,160}
+\definecolor{strcolor}{RGB}{163,21,21}
+\definecolor{cmtcolor}{RGB}{0,120,0}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=navyblue,
+    urlcolor=navyblue,
+    pdftitle={Machine Learning Practical File},
+    pdfauthor={Student}
+}
+
+\titleformat{\section}{\large\bfseries}{}{0em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0em}{}
+
+\lstdefinestyle{pythonstyle}{
+    language=Python,
+    basicstyle=\ttfamily\scriptsize,
+    keywordstyle=\bfseries\color{kwcolor},
+    stringstyle=\color{strcolor},
+    commentstyle=\itshape\color{cmtcolor},
+    numbers=none,
+    showstringspaces=false,
+    breaklines=true,
+    breakatwhitespace=false,
+    tabsize=4,
+    aboveskip=2pt,
+    belowskip=4pt,
+    xleftmargin=0pt,
+    xrightmargin=0pt,
+    frame=none
+}
+\lstset{style=pythonstyle}
+
+\renewcommand{\arraystretch}{1.25}
+
+\begin{document}
+
+\begin{titlepage}
+    \centering
+    \vspace*{0.6cm}
+    {\Huge\bfseries\color{navyblue} MACHINE LEARNING\par}
+    \vspace{0.35cm}
+    {\LARGE\bfseries PRACTICAL FILE\par}
+    \vspace{0.6cm}
+    {\large\textbf{Course: Machine Learning}\par}
+    \vspace{1.0cm}
+
+    {\Large\bfseries \hrulefill\par}
+    \vspace{0.25cm}
+    {\large Class / Program: \hrulefill\par}
+    \vspace{0.2cm}
+    {\large Department: \hrulefill\par}
+    \vspace{0.25cm}
+    {\large Programming Language: Python\par}
+
+    \vfill
+
+    \begin{minipage}[t]{0.48\textwidth}
+        \raggedright
+        \textbf{Submitted By:}\\[6pt]
+        Name: \hrulefill\\[8pt]
+        Roll No.: \hrulefill\\[8pt]
+        Semester: \hrulefill
+    \end{minipage}
+    \hfill
+    \begin{minipage}[t]{0.42\textwidth}
+        \raggedleft
+        \textbf{Submitted To:}\\[6pt]
+        Name: \hrulefill\\[8pt]
+        Department: \hrulefill
+    \end{minipage}
+
+    \vspace*{0.8cm}
+\end{titlepage}
+
+\pagenumbering{roman}
+\setcounter{page}{2}
+\section*{Index -- List of Practicals}
+\addcontentsline{toc}{section}{Index}
+
+\begin{center}
+\begin{longtable}{|c|p{11.5cm}|}
+\hline
+\textbf{S.No.} & \textbf{Practical Names} \\
+\hline
+\endfirsthead
+\hline
+\textbf{S.No.} & \textbf{Practical Names} \\
+\hline
+\endhead
+1 & \hyperref[sec:prac1]{Simple Linear Regression} \\ \hline
+2 & \hyperref[sec:prac2]{Multiple Linear Regression} \\ \hline
+3 & \hyperref[sec:prac3]{Polynomial Regression} \\ \hline
+4 & \hyperref[sec:prac4]{Decision Tree Classification} \\ \hline
+5 & \hyperref[sec:prac5]{Random Forest Classification} \\ \hline
+6 & \hyperref[sec:prac6]{Naive Bayes Classification} \\ \hline
+7 & \hyperref[sec:prac7]{K-Nearest Neighbors Classification} \\ \hline
+8 & \hyperref[sec:prac8]{Logistic Regression} \\ \hline
+9 & \hyperref[sec:prac9]{Artificial Neural Network with Backpropagation} \\ \hline
+10 & \hyperref[sec:prac10]{K-Means Clustering} \\ \hline
+11 & \hyperref[sec:prac11]{K-Medoids Clustering} \\ \hline
+12 & \hyperref[sec:prac12]{Agglomerative Clustering: Single Linkage} \\ \hline
+13 & \hyperref[sec:prac13]{Agglomerative Clustering: Complete Linkage} \\ \hline
+14 & \hyperref[sec:prac14]{Agglomerative Clustering: Average Linkage} \\ \hline
+15 & \hyperref[sec:prac15]{DBSCAN Clustering} \\ \hline
+16 & \hyperref[sec:prac16]{Principal Component Analysis} \\ \hline
+\end{longtable}
+\end{center}
+
+\clearpage
+\pagenumbering{arabic}
+
+\clearpage
+\section{Practical 1: Simple Linear Regression}
+\label{sec:prac1}
+\subsection*{Theory}
+Fits a straight line to one input and one target variable using the Ordinary Least Squares method. The program reports the fitted relationship and prediction results.
+\subsection*{Python Program}
+\begin{lstlisting}[style=pythonstyle]
+"""
+Practical: Simple Linear Regression from Scratch
+Description:
+    Implements Ordinary Least Squares (OLS) to fit a line y = b0 + b1 * x.
+    Calculates slope (b1) and intercept (b0) analytically.
+    Accepts interactive user input for training data and query points.
+"""
+
+def parse_float_list(prompt_text, default_list):
+    default_str = ", ".join(str(v) for v in default_list)
+    raw = input(f"{prompt_text} [default: {default_str}]: ").strip()
+    if not raw:
+        return default_list
+    try:
+        parts = raw.replace(",", " ").split()
+        return [float(p) for p in parts]
+    except ValueError:
+        print("  Invalid format. Using default values.")
+        return default_list
+
+def main():
+    print("=" * 55)
+    print("                LINE FITTING  |  OLS SUMMARY")
+    print("=" * 55)
+
+    # User input for training data
+    print("--- PROVIDE OBSERVATIONS ---")
+    x = parse_float_list("Input measurements (x)", [2, 4, 6, 8, 10])
+    y = parse_float_list("Measured outcomes (y)", [25, 45, 70, 85, 100])
+
+    if len(x) != len(y) or len(x) < 2:
+        print("Each measurement needs one outcome, with at least two records.")
+        print("Using the built-in observations instead.")
+        x = [2.0, 4.0, 6.0, 8.0, 10.0]
+        y = [25.0, 45.0, 70.0, 85.0, 100.0]
+
+    raw_new_x = input("Measurement to estimate [7]: ").strip()
+    try:
+        new_x = float(raw_new_x) if raw_new_x else 7.0
+    except ValueError:
+        print("  That value is not numeric; using 7.0.")
+        new_x = 7.0
+
+    print("\n" + "-" * 55)
+    print("OBSERVATION LOG")
+    for xi, yi in zip(x, y):
+        print(f"  input {xi}  |  observed {yi}")
+
+    # Step 1: Calculate means
+    x_mean = sum(x) / len(x)
+    y_mean = sum(y) / len(y)
+
+    # Step 2: Calculate slope (b1) and intercept (b0)
+    numerator = sum((xi - x_mean) * (yi - y_mean) for xi, yi in zip(x, y))
+    denominator = sum((xi - x_mean) ** 2 for xi in x)
+
+    if denominator == 0:
+        print("\nCannot fit a line: all input measurements are identical.")
+        return
+
+    b1 = numerator / denominator
+    b0 = y_mean - b1 * x_mean
+
+    print(f"\nInput average       : {x_mean:.4f}")
+    print(f"Outcome average     : {y_mean:.4f}")
+    print(f"Cross-product total : {numerator:.4f}")
+    print(f"Input spread total  : {denominator:.4f}")
+
+    print("\nFITTED LINE")
+    print(f"  Rate of change : {b1:.4f}")
+    print(f"  Starting value : {b0:.4f}")
+    print(f"  Equation       : outcome = {b0:.2f} + {b1:.2f} * input")
+
+    # Step 3: Predict for the new value
+    prediction = b0 + b1 * new_x
+    print("-" * 55)
+    print(f"Estimated outcome at input {new_x}: {prediction:.2f}")
+    print("=" * 55)
+
+if __name__ == "__main__":
+    main()
+\end{lstlisting}
+
+\clearpage
+\subsection*{OUTPUT}
+\begin{center}
+    \includegraphics[width=0.95\textwidth,height=0.78\textheight,keepaspectratio]{assets/output_01.png}
+    \par\vspace{4pt}
+    {\small\itshape Output of the Simple Linear Regression practical}
+\end{center}
+
+\clearpage
+\section{Practical 2: Multiple Linear Regression}
+\label{sec:prac2}
+\subsection*{Theory}
+Models a target variable from multiple input features. Features are standardized for batch gradient descent, and the learned weights are converted back to the original scale.
+\subsection*{Python Program}
+\begin{lstlisting}[style=pythonstyle]
+"""
+Practical: Multiple Linear Regression using Gradient Descent
+Description:
+    Models relationship between multiple independent features and target y:
+    y = b + w1*x1 + w2*x2 + ... + wn*xn
+    Optimizes weights and bias using Batch Gradient Descent.
+    Accepts interactive user input for training data, hyperparameters, and prediction.
+"""
+
+def main():
+    print("=" * 60)
+    print("             MULTI-INPUT VALUE ESTIMATOR")
+    print("=" * 60)
+
+    # Default dataset
+    default_X = [
+        [1500.0, 3.0, 2.0],
+        [1800.0, 4.0, 3.0],
+        [2400.0, 5.0, 2.0],
+        [3000.0, 5.0, 4.0],
+        [3500.0, 6.0, 3.0]
+    ]
+    default_y = [300.0, 400.0, 500.0, 650.0, 700.0]
+    default_new_x = [2000.0, 4.0, 3.0]
+
+    choice = input("Provide your own observations? (y/n, default n): ").strip().lower()
+
+    if choice == 'y':
+        try:
+            raw_f = input("How many input measurements per row? [3]: ").strip()
+            n_features = int(raw_f) if raw_f else 3
+
+            raw_s = input("How many rows will you provide? [5]: ").strip()
+            n_samples = int(raw_s) if raw_s else 5
+
+            X = []
+            y = []
+            print(f"For each row, enter {n_features} measurements and then its outcome:")
+
+            for i in range(n_samples):
+                row_raw = input(f"  Observation {i + 1} >> ").strip().replace(",", " ")
+                parts = [float(p) for p in row_raw.split()]
+                if len(parts) != n_features + 1:
+                    raise ValueError(f"Expected {n_features + 1} values, got {len(parts)}")
+                X.append(parts[:n_features])
+                y.append(parts[-1])
+        except Exception as e:
+            print(f"Could not load those rows ({e}); returning to the example data.")
+            X = default_X
+            y = default_y
+            n_features = len(X[0])
+            n_samples = len(X)
+    else:
+        X = default_X
+        y = default_y
+        n_features = len(X[0])
+        n_samples = len(X)
+
+    # Hyperparameters
+    raw_lr = input("Training step size [0.0000001]: ").strip()
+    learning_rate = float(raw_lr) if raw_lr else 0.0000001
+
+    raw_epochs = input("Number of training passes [10000]: ").strip()
+    epochs = int(raw_epochs) if raw_epochs else 10000
+
+    # Prediction point
+    default_new_str = ", ".join(str(v) for v in default_new_x[:n_features])
+    raw_new_x = input(f"New measurements ({n_features} values) [{default_new_str}]: ").strip()
+    if raw_new_x:
+        try:
+            new_x = [float(p) for p in raw_new_x.replace(",", " ").split()]
+            if len(new_x) != n_features:
+                print(f"Expected {n_features} numbers; using the suggested measurements.")
+                new_x = default_new_x[:n_features]
+        except ValueError:
+            print("Could not read those numbers; using the suggested measurements.")
+            new_x = default_new_x[:n_features]
+    else:
+        new_x = default_new_x[:n_features]
+
+    print("\n" + "-" * 60)
+    print(f"OBSERVATIONS  |  {n_samples} rows, {n_features} measurements")
+    for i in range(n_samples):
+        print(f"  Row {i + 1}: inputs {X[i]}  |  outcome {y[i]}")
+
+    # Initialize parameters
+    weights = [0.0] * n_features
+    bias = 0.0
+
+    # Gradient Descent Training
+    for epoch in range(epochs):
+        dw = [0.0] * n_features
+        db = 0.0
+
+        for i in range(n_samples):
+            pred = bias + sum(weights[j] * X[i][j] for j in range(n_features))
+            error = pred - y[i]
+
+            for j in range(n_features):
+                dw[j] += error * X[i][j]
+            db += error
+
+        for j in range(n_features):
+            weights[j] -= (learning_rate * dw[j]) / n_samples
+        bias -= (learning_rate * db) / n_samples
+
+        if epoch % 2000 == 0:
+            mse = sum((y[i] - (bias + sum(weights[j] * X[i][j] for j in range(n_features)))) ** 2 for i in range(n_samples)) / n_samples
+            print(f"  Pass {epoch:>5}/{epochs} | average squared error: {mse:.4f}")
+
+    print("\nFITTED MODEL")
+    for j in range(n_features):
+        print(f"  Input {j + 1} influence : {weights[j]:.6f}")
+    print(f"  Constant offset       : {bias:.4f}")
+
+    # Make prediction on new data point
+    pred_new = bias + sum(weights[j] * new_x[j] for j in range(n_features))
+
+    print("-" * 60)
+    print(f"Estimated outcome for {new_x}: {pred_new:.2f}")
+    print("=" * 60)
+
+if __name__ == "__main__":
+    main()
+\end{lstlisting}
+
+\clearpage
+\subsection*{OUTPUT}
+\begin{center}
+    \includegraphics[width=0.95\textwidth,height=0.78\textheight,keepaspectratio]{assets/output_02.png}
+    \par\vspace{4pt}
+    {\small\itshape Output of the Multiple Linear Regression practical}
+\end{center}
+
+\clearpage
+\section{Practical 3: Polynomial Regression}
+\label{sec:prac3}
+\subsection*{Theory}
+Fits a polynomial curve by constructing a Vandermonde design matrix and solving the normal equation with Gauss-Jordan elimination and partial pivoting.
+\subsection*{Python Program}
+\begin{lstlisting}[style=pythonstyle]
+"""
+Practical: Polynomial Regression from Scratch
+Description:
+    Models non-linear relationships by fitting a polynomial curve of degree d:
+    y = w0 + w1*x + w2*x^2 + ... + wd*x^d
+    Uses gradient descent to optimize polynomial coefficients.
+    Accepts interactive user input for training data, degree, and prediction.
+"""
+
+def parse_float_list(prompt_text, default_list):
+    default_str = ", ".join(str(v) for v in default_list)
+    raw = input(f"{prompt_text} [default: {default_str}]: ").strip()
+    if not raw:
+        return default_list
+    try:
+        parts = raw.replace(",", " ").split()
+        return [float(p) for p in parts]
+    except ValueError:
+        print("  Invalid format. Using default values.")
+        return default_list
+
+def main():
+    print("=" * 60)
+    print("               CURVED TREND FITTER")
+    print("=" * 60)
+
+    # Degree input
+    raw_deg = input("Curve complexity / degree [2]: ").strip()
+    try:
+        degree = int(raw_deg) if raw_deg else 2
+        if degree < 1:
+            print("Degree must be positive; switching to degree 2.")
+            degree = 2
+    except ValueError:
+        print("That degree was not recognized; using 2.")
+        degree = 2
+
+    # Data inputs
+    print("\n--- OBSERVATION SET ---")
+    X = parse_float_list("Input measurements", [1, 2, 3, 4, 5])
+    Y = parse_float_list("Observed outcomes", [3, 7, 15, 27, 43])
+
+    if len(X) != len(Y) or len(X) <= degree:
+        print(f"At least {degree + 1} paired observations are required.")
+        print("Restoring the example data.")
+        X = [1.0, 2.0, 3.0, 4.0, 5.0]
+        Y = [3.0, 7.0, 15.0, 27.0, 43.0]
+
+    # Query input
+    raw_new_x = input("\nInput value for estimation [6]: ").strip()
+    try:
+        new_x = float(raw_new_x) if raw_new_x else 6.0
+    except ValueError:
+        print("That input is not numeric; using 6.0.")
+        new_x = 6.0
+
+    raw_lr = input("Adjustment step size [0.001]: ").strip()
+    learning_rate = float(raw_lr) if raw_lr else 0.001
+
+    raw_epochs = input("Optimization passes [15000]: ").strip()
+    epochs = int(raw_epochs) if raw_epochs else 15000
+
+    weights = [0.0] * (degree + 1)
+
+    print("\n" + "-" * 60)
+    print("PAIRED OBSERVATIONS")
+    for xi, yi in zip(X, Y):
+        print(f"  input={xi}  outcome={yi}")
+
+    # Gradient Descent
+    for epoch in range(epochs):
+        gradients = [0.0] * (degree + 1)
+
+        for i in range(len(X)):
+            x = X[i]
+            actual = Y[i]
+
+            pred = sum(weights[j] * (x ** j) for j in range(degree + 1))
+            error = pred - actual
+
+            for j in range(degree + 1):
+                gradients[j] += error * (x ** j)
+
+        for j in range(degree + 1):
+            weights[j] -= (learning_rate * gradients[j]) / len(X)
+
+    print("\nCURVE COEFFICIENTS")
+    for j in range(degree + 1):
+        print(f"  power {j:<2} contribution : {weights[j]:.4f}")
+
+    poly_terms = " + ".join([
+        f"{weights[j]:.2f}*x^{j}" if j > 1 else (f"{weights[j]:.2f}*x" if j == 1 else f"{weights[j]:.2f}")
+        for j in range(degree + 1)
+    ])
+    print(f"Curve equation: outcome = {poly_terms}")
+
+    # Predict for new value
+    pred_new = sum(weights[j] * (new_x ** j) for j in range(degree + 1))
+    print("-" * 60)
+    print(f"Estimated outcome at {new_x}: {pred_new:.2f}")
+    print("=" * 60)
+
+if __name__ == "__main__":
+    main()
+\end{lstlisting}
+
+\clearpage
+\subsection*{OUTPUT}
+\begin{center}
+    \includegraphics[width=0.95\textwidth,height=0.78\textheight,keepaspectratio]{assets/output_03.png}
+    \par\vspace{4pt}
+    {\small\itshape Output of the Polynomial Regression practical}
+\end{center}
+
+\clearpage
+\section{Practical 4: Decision Tree Classification}
+\label{sec:prac4}
+\subsection*{Theory}
+Builds an ID3-style decision tree using entropy and information gain to select splits. The implementation supports categorical and numerical features.
+\subsection*{Python Program}
+\begin{lstlisting}[style=pythonstyle]
+"""
+Practical: Decision Tree Classifier from Scratch (Gini Impurity)
+Description:
+    Builds a decision tree by evaluating candidate split thresholds using Gini Impurity.
+    Gini Impurity = 1 - sum(p_i^2).
+    Selects the threshold that minimizes weighted Gini score.
+    Accepts interactive user input for training dataset and test values.
+"""
+
+def parse_float_list(prompt_text, default_list):
+    default_str = ", ".join(str(v) for v in default_list)
+    raw = input(f"{prompt_text} [default: {default_str}]: ").strip()
+    if not raw:
+        return default_list
+    try:
+        parts = raw.replace(",", " ").split()
+        return [float(p) for p in parts]
+    except ValueError:
+        print("  Invalid format. Using default values.")
+        return default_list
+
+def calculate_gini(groups):
+    total_samples = sum(len(g) for g in groups)
+    if total_samples == 0:
+        return 0.0
+
+    gini_score = 0.0
+    for group in groups:
+        group_size = len(group)
+        if group_size == 0:
+            continue
+
+        label_counts = {}
+        for row in group:
+            lbl = row[1]
+            label_counts[lbl] = label_counts.get(lbl, 0) + 1
+
+        impurity = 1.0 - sum((count / group_size) ** 2 for count in label_counts.values())
+        gini_score += (group_size / total_samples) * impurity
+
+    return gini_score
+
+def split_dataset(dataset, threshold):
+    left = [row for row in dataset if row[0] < threshold]
+    right = [row for row in dataset if row[0] >= threshold]
+    return left, right
+
+def find_best_split(dataset):
+    unique_values = sorted(list(set(row[0] for row in dataset)))
+    best_threshold = None
+    best_gini = float("inf")
+    best_groups = None
+
+    print(f"\n{'Cut value':<15} {'Below cut':<20} {'At/above cut':<20} {'Gini score':<15}")
+    print("-" * 70)
+
+    for i in range(len(unique_values) - 1):
+        threshold = (unique_values[i] + unique_values[i + 1]) / 2.0
+        left, right = split_dataset(dataset, threshold)
+        gini = calculate_gini([left, right])
+
+        left_str = f"{[r[0] for r in left]}"
+        right_str = f"{[r[0] for r in right]}"
+        print(f"{threshold:<15.2f} {left_str:<20} {right_str:<20} {gini:<15.4f}")
+
+        if gini < best_gini:
+            best_gini = gini
+            best_threshold = threshold
+            best_groups = (left, right)
+
+    return best_threshold, best_gini, best_groups
+
+def majority_class(group):
+    if not group:
+        return "Unknown"
+    counts = {}
+    for row in group:
+        counts[row[1]] = counts.get(row[1], 0) + 1
+    return max(counts, key=counts.get)
+
+def main():
+    print("=" * 70)
+    print("              DECISION RULE BUILDER | GINI SCORE")
+    print("=" * 70)
+
+    default_data = [
+        [2.0, "Fail"],
+        [3.0, "Fail"],
+        [4.0, "Fail"],
+        [7.0, "Pass"],
+        [8.0, "Pass"],
+        [9.0, "Pass"]
+    ]
+
+    choice = input("Load your own examples? (y/n, default n): ").strip().lower()
+    if choice == 'y':
+        try:
+            n_points = int(input("How many examples should be added? [6]: ").strip() or "6")
+            print("Format each example as: <measurement> <outcome> (for example: 2.5 Fail)")
+            custom_data = []
+            for i in range(n_points):
+                entry = input(f"  Example {i + 1} >> ").strip().split()
+                if len(entry) >= 2:
+                    custom_data.append([float(entry[0]), entry[1]])
+            if len(custom_data) >= 2:
+                data = custom_data
+            else:
+                print("Not enough usable examples; the built-in set will be used.")
+                data = default_data
+        except Exception as e:
+            print(f"Input could not be read ({e}); switching to the built-in set.")
+            data = default_data
+    else:
+        data = default_data
+
+    test_cases = parse_float_list("Which measurements should the rule check?", [3.5, 5.0, 8.5])
+
+    print("\n" + "-" * 70)
+    print("OBSERVATIONS  |  measurement -> outcome")
+    for row in data:
+        print(f"  {row[0]} -> {row[1]}")
+
+    best_thresh, best_gini, groups = find_best_split(data)
+
+    if best_thresh is None:
+        print("\nNo decision boundary found: every example has the same measurement.")
+        return
+
+    left, right = groups
+
+    print("-" * 70)
+    print(f"Chosen rule             : measurement < {best_thresh:.2f}")
+    print(f"Best impurity score     : {best_gini:.4f}")
+    print(f"Below the cut           : {majority_class(left)}  | values: {[r[0] for r in left]}")
+    print(f"At or above the cut     : {majority_class(right)} | values: {[r[0] for r in right]}")
+    print("=" * 70)
+
+    # Test predictions
+    print("\nRULE CHECKS")
+    for val in test_cases:
+        pred = majority_class(left) if val < best_thresh else majority_class(right)
+        print(f"  measurement {val}  =>  {pred}")
+    print("=" * 70)
+
+if __name__ == "__main__":
+    main()
+\end{lstlisting}
+
+\clearpage
+\subsection*{OUTPUT}
+\begin{center}
+    \includegraphics[width=0.95\textwidth,height=0.78\textheight,keepaspectratio]{assets/output_04.png}
+    \par\vspace{4pt}
+    {\small\itshape Output of the Decision Tree Classification practical}
+\end{center}
+
+\clearpage
+\section{Practical 5: Random Forest Classification}
+\label{sec:prac5}
+\subsection*{Theory}
+Combines decision trees trained on bootstrap samples. Random feature selection and majority voting are used to produce the ensemble prediction.
+\subsection*{Python Program}
+\begin{lstlisting}[style=pythonstyle]
+"""
+Practical: Random Forest Classifier (Bootstrap Aggregation & Ensemble Voting)
+Description:
+    Implements an ensemble Random Forest:
+      1. Generates multiple bootstrap samples with replacement (Bagging).
+      2. Trains individual decision tree stumps on each sample.
+      3. Aggregates predictions across all trees via majority voting.
+    Accepts interactive user input for training data, number of trees, and test queries.
+"""
+
+import random
+
+def calculate_gini(groups, target_labels):
+    total = sum(len(g) for g in groups)
+    if total == 0:
+        return 0.0
+    gini = 0.0
+    for group in groups:
+        size = len(group)
+        if size == 0:
+            continue
+        proportions = []
+        for label in target_labels:
+            proportions.append(sum(1 for r in group if r[-1] == label) / size)
+        impurity = 1.0 - sum(p ** 2 for p in proportions)
+        gini += (size / total) * impurity
+    return gini
+
+def best_stump(sample, target_labels):
+    best_thresh = None
+    best_gini = float("inf")
+    vals = sorted(list(set(r[0] for r in sample)))
+
+    for i in range(len(vals) - 1):
+        thresh = (vals[i] + vals[i + 1]) / 2.0
+        left = [r for r in sample if r[0] < thresh]
+        right = [r for r in sample if r[0] >= thresh]
+        g = calculate_gini([left, right], target_labels)
+        if g < best_gini:
+            best_gini = g
+            best_thresh = thresh
+
+    if best_thresh is None:
+        best_thresh = vals[0]
+
+    left = [r for r in sample if r[0] < best_thresh]
+    right = [r for r in sample if r[0] >= best_thresh]
+
+    def mode_label(grp):
+        if not grp:
+            return target_labels[0]
+        counts = {}
+        for r in grp:
+            counts[r[-1]] = counts.get(r[-1], 0) + 1
+        return max(counts, key=counts.get)
+
+    return {
+        'threshold': best_thresh,
+        'left_pred': mode_label(left),
+        'right_pred': mode_label(right)
+    }
+
+def predict_tree(tree, row):
+    return tree['left_pred'] if row[0] < tree['threshold'] else tree['right_pred']
+
+def main():
+    print("=" * 65)
+    print("               FOREST VOTE REPORT  |  BAGGING")
+    print("=" * 65)
+    random.seed(42)
+
+    default_data = [
+        [2.0, 40.0, "Fail"],
+        [3.0, 50.0, "Fail"],
+        [4.0, 55.0, "Fail"],
+        [7.0, 80.0, "Pass"],
+        [8.0, 85.0, "Pass"],
+        [9.0, 90.0, "Pass"]
+    ]
+
+    choice = input("Use a custom example set? (y/n, default n): ").strip().lower()
+    if choice == 'y':
+        try:
+            n_samples = int(input("Number of rows to provide [6]: ").strip() or "6")
+            print("Row format: <measure 1> <measure 2> <class> (example: 3 60 Fail)")
+            custom_data = []
+            for i in range(n_samples):
+                parts = input(f"  Row {i + 1} >> ").strip().split()
+                if len(parts) >= 3:
+                    custom_data.append([float(parts[0]), float(parts[1]), parts[2]])
+            data = custom_data if len(custom_data) >= 2 else default_data
+        except Exception as e:
+            print(f"Could not use that input ({e}); keeping the example data.")
+            data = default_data
+    else:
+        data = default_data
+
+    raw_trees = input("How many voting trees? [5]: ").strip()
+    n_trees = int(raw_trees) if raw_trees else 5
+
+    # Discover unique labels
+    target_labels = sorted(list(set(r[-1] for r in data)))
+
+    # Query input
+    print("\n--- CLASSIFY A NEW CASE ---")
+    raw_query = input("Provide two measurements [default: 5 70]: ").strip()
+    if raw_query:
+        try:
+            q_parts = [float(p) for p in raw_query.replace(",", " ").split()]
+            test_queries = [q_parts[:2]]
+        except ValueError:
+            print("Could not parse that pair; using the standard test cases.")
+            test_queries = [[3.0, 50.0], [5.0, 70.0], [8.0, 85.0]]
+    else:
+        test_queries = [[3.0, 50.0], [5.0, 70.0], [8.0, 85.0]]
+
+    forest = []
+    print(f"\nGROWING THE FOREST  |  trees: {n_trees}\n")
+    for t_idx in range(n_trees):
+        sample = [random.choice(data) for _ in range(len(data))]
+        tree = best_stump(sample, target_labels)
+        forest.append(tree)
+        print(f"  Model {t_idx + 1:02}: boundary {tree['threshold']:.2f} | "
+              f"lower side: {tree['left_pred']} | upper side: {tree['right_pred']}")
+
+    print("\n" + "=" * 65)
+    print("PREDICTION SUMMARY")
+    print("=" * 65)
+
+    for query in test_queries:
+        tree_votes = [predict_tree(t, query) for t in forest]
+        vote_counts = {}
+        for v in tree_votes:
+            vote_counts[v] = vote_counts.get(v, 0) + 1
+        final_decision = max(vote_counts, key=vote_counts.get)
+
+        print(f"Case {query}:")
+        print(f"  Ballots           : {tree_votes} ({vote_counts})")
+        print(f"  Forest's decision : {final_decision}\n")
+    print("=" * 65)
+
+if __name__ == "__main__":
+    main()
+\end{lstlisting}
+
+\clearpage
+\subsection*{OUTPUT}
+\begin{center}
+    \includegraphics[width=0.95\textwidth,height=0.78\textheight,keepaspectratio]{assets/output_05.png}
+    \par\vspace{4pt}
+    {\small\itshape Output of the Random Forest Classification practical}
+\end{center}
+
+\clearpage
+\section{Practical 6: Naive Bayes Classification}
+\label{sec:prac6}
+\subsection*{Theory}
+Applies Bayes' theorem with the naive conditional-independence assumption. The program handles categorical features with Laplace smoothing and numerical features with Gaussian likelihoods.
+\subsection*{Python Program}
+\begin{lstlisting}[style=pythonstyle]
+"""
+Practical: Naive Bayes Classifier from Scratch
+Description:
+    Implements Naive Bayes on categorical features using Bayes' Theorem:
+    P(Class | X) = P(Class) * Product( P(x_i | Class) )
+    Assumes conditional independence between features given the class label.
+    Accepts user input for query features and optional custom dataset.
+"""
+
+default_dataset = [
+    ['Sunny', 'Hot', 'No', 'No'],
+    ['Sunny', 'Hot', 'Yes', 'No'],
+    ['Cloudy', 'Hot', 'No', 'Yes'],
+    ['Rainy', 'Mild', 'No', 'Yes'],
+    ['Rainy', 'Cool', 'No', 'Yes'],
+    ['Rainy', 'Cool', 'Yes', 'No'],
+    ['Cloudy', 'Cool', 'Yes', 'Yes'],
+    ['Sunny', 'Mild', 'No', 'No'],
+    ['Sunny', 'Cool', 'No', 'Yes'],
+    ['Rainy', 'Mild', 'No', 'Yes'],
+    ['Sunny', 'Mild', 'Yes', 'Yes'],
+    ['Cloudy', 'Mild', 'No', 'Yes'],
+    ['Cloudy', 'Hot', 'Yes', 'Yes'],
+    ['Rainy', 'Mild', 'Yes', 'No']
+]
+
+feature_names = ["Outlook", "Temperature", "Windy"]
+
+def calculate_posterior(data, query_features, class_label):
+    class_rows = [r for r in data if r[-1] == class_label]
+    if not class_rows:
+        return 0.0, 0.0, [0.0] * len(query_features)
+
+    p_class = len(class_rows) / len(data)
+
+    conditional_probs = []
+    for i, feature_val in enumerate(query_features):
+        match_count = sum(1 for r in class_rows if str(r[i]).strip().lower() == str(feature_val).strip().lower())
+        # Apply Laplace smoothing if count is 0
+        if match_count == 0:
+            vocab_size = len(set(r[i] for r in data))
+            prob = (match_count + 1) / (len(class_rows) + vocab_size)
+        else:
+            prob = match_count / len(class_rows)
+        conditional_probs.append(prob)
+
+    posterior = p_class
+    for p in conditional_probs:
+        posterior *= p
+
+    return posterior, p_class, conditional_probs
+
+def main():
+    print("=" * 65)
+    print("               WEATHER OUTCOME ESTIMATOR")
+    print("=" * 65)
+
+    data = default_dataset
+
+    choice = input("Replace the sample records? (y/n, default n): ").strip().lower()
+    if choice == 'y':
+        try:
+            n_rows = int(input("How many records will you enter? [5]: ").strip() or "5")
+            print("Give three weather details followed by the outcome.")
+            print("Example: Sunny, Hot, No, No")
+            custom_data = []
+            for i in range(n_rows):
+                row_raw = input(f"  Record {i + 1} >> ").strip()
+                parts = [p.strip() for p in row_raw.replace(",", " ").split()]
+                if len(parts) >= 4:
+                    custom_data.append(parts[:4])
+            if custom_data:
+                data = custom_data
+            else:
+                print("No complete records were found; retaining the sample records.")
+        except Exception as e:
+            print(f"Those records could not be loaded ({e}); retaining the sample records.")
+
+    # User input for query sample
+    print("\n--- CASE TO REVIEW ---")
+    outlook = input("Sky condition (Sunny / Cloudy / Rainy) [Sunny]: ").strip() or "Sunny"
+    temperature = input("Air temperature (Hot / Mild / Cool) [Mild]: ").strip() or "Mild"
+    windy = input("Wind present? (Yes / No) [No]: ").strip() or "No"
+
+    X_query = [outlook, temperature, windy]
+    print(f"\nObserved conditions: {dict(zip(feature_names, X_query))}\n")
+
+    # Discover unique class labels
+    classes = sorted(list(set(r[-1] for r in data)))
+    if len(classes) < 2:
+        classes = ["Yes", "No"]
+
+    posteriors = {}
+    print("--- EVIDENCE BY POSSIBLE OUTCOME ---")
+    for cls in classes:
+        prob, prior, conds = calculate_posterior(data, X_query, cls)
+        posteriors[cls] = prob
+        print(f"Outcome [{cls}]")
+        print(f"  Starting likelihood = {prior:.4f}")
+        for fname, fval, cp in zip(feature_names, X_query, conds):
+            print(f"  Match for {fname}={fval:<8} : {cp:.4f}")
+        print(f"  Combined evidence   : {prob:.6f}\n")
+
+    total_prob = sum(posteriors.values())
+    print("=" * 65)
+    print("RELATIVE OUTCOME SCORES")
+    for cls in classes:
+        norm_pct = (posteriors[cls] / total_prob * 100) if total_prob > 0 else 0.0
+        print(f"  {cls:<12} : {norm_pct:.2f}%")
+
+    best_class = max(posteriors, key=posteriors.get)
+    print("-" * 65)
+    print(f"Recommended outcome: {best_class}")
+    print("=" * 65)
+
+if __name__ == "__main__":
+    main()
+\end{lstlisting}
+
+\clearpage
+\subsection*{OUTPUT}
+\begin{center}
+    \includegraphics[width=0.95\textwidth,height=0.78\textheight,keepaspectratio]{assets/output_06.png}
+    \par\vspace{4pt}
+    {\small\itshape Output of the Naive Bayes Classification practical}
+\end{center}
+
+\clearpage
+\section{Practical 7: K-Nearest Neighbors Classification}
+\label{sec:prac7}
+\subsection*{Theory}
+Classifies a query from its nearest training observations using manually calculated Euclidean distances and deterministic vote tie-breaking.
+\subsection*{Python Program}
+\begin{lstlisting}[style=pythonstyle]
+"""
+Practical: K-Nearest Neighbors (KNN) for Classification and Regression
+Description:
+    Computes distances between a query point and all training points,
+    identifies the K closest neighbors, and determines:
+      - Classification: Majority vote among K neighbors.
+      - Regression: Mean target value among K neighbors.
+    Accepts interactive user input for training data, K, and query point.
+"""
+
+def distance(a, b):
+    if isinstance(a, (int, float)) and isinstance(b, (int, float)):
+        return abs(a - b)
+    return sum((x - y) ** 2 for x, y in zip(a, b)) ** 0.5
+
+def parse_float_list(prompt_text, default_list):
+    default_str = ", ".join(str(v) for v in default_list)
+    raw = input(f"{prompt_text} [default: {default_str}]: ").strip()
+    if not raw:
+        return default_list
+    try:
+        parts = raw.replace(",", " ").split()
+        return [float(p) for p in parts]
+    except ValueError:
+        print("  Invalid format. Using default values.")
+        return default_list
+
+def knn_predict(X_train, y_train, query_point, k, task_type='classification'):
+    distances = []
+    for i in range(len(X_train)):
+        d = distance(query_point, X_train[i])
+        distances.append((d, y_train[i]))
+
+    distances.sort(key=lambda x: x[0])
+    k_nearest = distances[:k]
+
+    print(f"Closest {k} records:")
+    for d, val in k_nearest:
+        print(f"  gap = {d:.2f}  ->  observed result: {val}")
+
+    if task_type == 'classification':
+        votes = {}
+        for _, label in k_nearest:
+            votes[label] = votes.get(label, 0) + 1
+        winner = max(votes, key=votes.get)
+        return winner, votes
+    else:
+        avg_val = sum(float(val) for _, val in k_nearest) / k
+        return avg_val, k_nearest
+
+def main():
+    print("=" * 60)
+    print("              NEIGHBORHOOD LOOKUP  |  KNN")
+    print("=" * 60)
+
+    default_X = [1.0, 2.0, 3.5, 5.0, 6.5, 8.0, 9.0]
+    default_class = ["Low", "Low", "Medium", "Medium", "High", "High", "High"]
+    default_reg = [30.0, 42.0, 55.0, 72.0, 90.0, 115.0, 125.0]
+
+    choice = input("Enter replacement training records? (y/n, default n): ").strip().lower()
+    if choice == 'y':
+        try:
+            X_train = parse_float_list("Training measurements", default_X)
+            raw_c = input("Class names, separated by spaces or commas [Low, Low, Medium, Medium, High, High, High]: ").strip()
+            y_class = [s.strip() for s in raw_c.replace(",", " ").split()] if raw_c else default_class
+            y_reg = parse_float_list("Numeric outcomes for regression", default_reg)
+            if not (len(X_train) == len(y_class) == len(y_reg)):
+                print("Record counts differ; restoring the built-in examples.")
+                X_train, y_class, y_reg = default_X, default_class, default_reg
+        except Exception as e:
+            print(f"Input issue ({e}); restoring the built-in examples.")
+            X_train, y_class, y_reg = default_X, default_class, default_reg
+    else:
+        X_train, y_class, y_reg = default_X, default_class, default_reg
+
+    # K and query point
+    raw_k = input(f"Number of nearby records to consult [3, max {len(X_train)}]: ").strip()
+    try:
+        k = int(raw_k) if raw_k else 3
+        k = max(1, min(k, len(X_train)))
+    except ValueError:
+        k = 3
+
+    raw_test = input("Measurement to look up [4.5]: ").strip()
+    try:
+        test_point = float(raw_test) if raw_test else 4.5
+    except ValueError:
+        test_point = 4.5
+
+    print("\n" + "-" * 60)
+    print(f"Looking up measurement {test_point} using {k} neighbors.\n")
+
+    print("--- CATEGORY ESTIMATE ---")
+    predicted_class, vote_counts = knn_predict(X_train, y_class, test_point, k, 'classification')
+    print(f"Neighbor tally    : {vote_counts}")
+    print(f"Suggested category: {predicted_class}\n")
+
+    print("--- NUMERIC ESTIMATE ---")
+    predicted_value, _ = knn_predict(X_train, y_reg, test_point, k, 'regression')
+    print(f"Estimated outcome : {predicted_value:.2f}")
+    print("=" * 60)
+
+if __name__ == "__main__":
+    main()
+\end{lstlisting}
+
+\clearpage
+\subsection*{OUTPUT}
+\begin{center}
+    \includegraphics[width=0.95\textwidth,height=0.78\textheight,keepaspectratio]{assets/output_07.png}
+    \par\vspace{4pt}
+    {\small\itshape Output of the K-Nearest Neighbors Classification practical}
+\end{center}
+
+\clearpage
+\section{Practical 8: Logistic Regression}
+\label{sec:prac8}
+\subsection*{Theory}
+Estimates a binary outcome using a numerically stable sigmoid function and binary cross-entropy, with model parameters learned by gradient descent.
+\subsection*{Python Program}
+\begin{lstlisting}[style=pythonstyle]
+"""
+Practical: Logistic Regression for Binary Classification
+Description:
+    Implements binary classification using the Sigmoid (logistic) function:
+    p = 1 / (1 + exp(-(w * x + b)))
+    Learns weight (w) and bias (b) via gradient descent.
+    Accepts interactive user input for training data, labels, and test values.
+"""
+
+import math
+
+def parse_float_list(prompt_text, default_list):
+    default_str = ", ".join(str(v) for v in default_list)
+    raw = input(f"{prompt_text} [default: {default_str}]: ").strip()
+    if not raw:
+        return default_list
+    try:
+        parts = raw.replace(",", " ").split()
+        return [float(p) for p in parts]
+    except ValueError:
+        print("  Invalid format. Using default values.")
+        return default_list
+
+def sigmoid(z):
+    z = max(-500.0, min(500.0, z))
+    return 1.0 / (1.0 + math.exp(-z))
+
+def main():
+    print("=" * 60)
+    print("               TWO-CLASS PROBABILITY MODEL")
+    print("=" * 60)
+
+    print("--- MODEL INPUTS ---")
+    X = parse_float_list("Observed measurements (for example, study hours)", [1, 2, 3, 7, 8, 9])
+    raw_Y = parse_float_list("Matching class codes (0 or 1)", [0, 0, 0, 1, 1, 1])
+    Y = [int(y) for y in raw_Y]
+
+    if len(X) != len(Y) or len(X) < 2 or not all(y in (0, 1) for y in Y):
+        print("Measurements and labels must align, and labels must be binary.")
+        print("The example dataset will be restored.")
+        X = [1.0, 2.0, 3.0, 7.0, 8.0, 9.0]
+        Y = [0, 0, 0, 1, 1, 1]
+
+    test_points = parse_float_list("\nMeasurements to score", [2.5, 5.0, 8.0])
+
+    raw_lr = input("Step size for training [0.1]: ").strip()
+    learning_rate = float(raw_lr) if raw_lr else 0.1
+
+    raw_epochs = input("Training passes [2000]: ").strip()
+    epochs = int(raw_epochs) if raw_epochs else 2000
+
+    w = 0.0
+    b = 0.0
+
+    print("\n" + "-" * 60)
+    print("REFERENCE EXAMPLES")
+    for xi, yi in zip(X, Y):
+        print(f"  measurement {xi}  =>  class {yi}")
+
+    # Gradient Descent
+    for epoch in range(epochs):
+        dw = 0.0
+        db = 0.0
+
+        for i in range(len(X)):
+            z = w * X[i] + b
+            pred = sigmoid(z)
+            error = pred - Y[i]
+
+            dw += error * X[i]
+            db += error
+
+        w -= learning_rate * (dw / len(X))
+        b -= learning_rate * (db / len(X))
+
+    print(f"\nLearned coefficients: weight={w:.4f}, offset={b:.4f}")
+
+    # Predictions on test points
+    print("\nSCORED MEASUREMENTS")
+    print(f"{'Measurement':<15} {'Chance of class 1':<25} {'Assigned class':<15}")
+    print("-" * 60)
+    for tx in test_points:
+        prob = sigmoid(w * tx + b)
+        pred_class = 1 if prob >= 0.5 else 0
+        print(f"{tx:<15} {prob:<25.4f} {'Class ' + str(pred_class):<15}")
+    print("=" * 60)
+
+if __name__ == "__main__":
+    main()
+\end{lstlisting}
+
+\clearpage
+\subsection*{OUTPUT}
+\begin{center}
+    \includegraphics[width=0.95\textwidth,height=0.78\textheight,keepaspectratio]{assets/output_08.png}
+    \par\vspace{4pt}
+    {\small\itshape Output of the Logistic Regression practical}
+\end{center}
+
+\clearpage
+\section{Practical 9: Artificial Neural Network with Backpropagation}
+\label{sec:prac9}
+\subsection*{Theory}
+Trains a two-layer perceptron with sigmoid activations and mean squared error. The network weights are updated using manually implemented backpropagation.
+\subsection*{Python Program}
+\begin{lstlisting}[style=pythonstyle]
+"""
+Practical: Multi-Layer Perceptron (Neural Network) with Backpropagation
+Description:
+    Implements a 2-layer Neural Network (2 inputs -> 2 hidden neurons -> 1 output neuron).
+    Uses Sigmoid activation and demonstrates:
+      - Forward Propagation
+      - Mean Squared Error Loss
+      - Error Backpropagation (Chain Rule)
+      - Gradient Descent Parameter Updates
+    Accepts interactive user input for logic gate, hyperparameters, and test queries.
+"""
+
+import math
+
+def sigmoid(x):
+    x = max(-500.0, min(500.0, x))
+    return 1.0 / (1.0 + math.exp(-x))
+
+def sigmoid_derivative(output_val):
+    return output_val * (1.0 - output_val)
+
+def main():
+    print("=" * 65)
+    print("                 NEURAL TRAINING LAB  |  MLP")
+    print("=" * 65)
+    print("Network map : 2 inputs -> 2 hidden units -> 1 output")
+    print("Learning rule: sigmoid activation with squared-error feedback")
+    print("-" * 65)
+
+    # Standard truth table inputs
+    X = [
+        [0.0, 0.0],
+        [0.0, 1.0],
+        [1.0, 0.0],
+        [1.0, 1.0]
+    ]
+
+    print("Choose a pattern for the network to learn:")
+    print("  1) AND  -> 0, 0, 0, 1  [default]")
+    print("  2) OR   -> 0, 1, 1, 1")
+    print("  3) XOR  -> 0, 1, 1, 0")
+    print("  4) Enter four custom targets")
+    gate_choice = input("Pattern number [1]: ").strip()
+
+    if gate_choice == '2':
+        gate_name = "OR Gate"
+        Y = [0.0, 1.0, 1.0, 1.0]
+    elif gate_choice == '3':
+        gate_name = "XOR Gate"
+        Y = [0.0, 1.0, 1.0, 0.0]
+    elif gate_choice == '4':
+        gate_name = "Custom Truth Table"
+        raw_targets = input("Targets for (0,0), (0,1), (1,0), (1,1) [0 0 0 1]: ").strip()
+        if raw_targets:
+            try:
+                Y = [float(p) for p in raw_targets.replace(",", " ").split()]
+                if len(Y) != 4:
+                    Y = [0.0, 0.0, 0.0, 1.0]
+            except ValueError:
+                Y = [0.0, 0.0, 0.0, 1.0]
+        else:
+            Y = [0.0, 0.0, 0.0, 1.0]
+    else:
+        gate_name = "AND Gate"
+        Y = [0.0, 0.0, 0.0, 1.0]
+
+    raw_lr = input("Weight update step [0.5]: ").strip()
+    learning_rate = float(raw_lr) if raw_lr else 0.5
+
+    raw_epochs = input("How many learning rounds? [10000]: ").strip()
+    epochs = int(raw_epochs) if raw_epochs else 10000
+
+    # Initial weights (fixed starting values)
+    w1, w2 = 0.5, 0.5
+    w3, w4 = 0.5, 0.5
+    w5, w6 = 0.5, 0.5
+
+    b1, b2, b3 = 0.1, 0.1, 0.1
+
+    print("\n" + "-" * 65)
+    print(f"LEARNING TARGET: {gate_name}")
+    for (x1, x2), target in zip(X, Y):
+        print(f"  signals [{int(x1)}, {int(x2)}] should produce {int(target)}")
+    print()
+
+    for epoch in range(1, epochs + 1):
+        total_loss = 0.0
+
+        for i in range(len(X)):
+            x1, x2 = X[i]
+            actual = Y[i]
+
+            # 1. FORWARD PROPAGATION
+            z1 = x1 * w1 + x2 * w2 + b1
+            h1 = sigmoid(z1)
+
+            z2 = x1 * w3 + x2 * w4 + b2
+            h2 = sigmoid(z2)
+
+            z3 = h1 * w5 + h2 * w6 + b3
+            output = sigmoid(z3)
+
+            # 2. BACKPROPAGATION
+            error = output - actual
+            total_loss += error ** 2
+
+            out_grad = error * sigmoid_derivative(output)
+
+            dw5 = out_grad * h1
+            dw6 = out_grad * h2
+            db3 = out_grad
+
+            h1_grad = (out_grad * w5) * sigmoid_derivative(h1)
+            h2_grad = (out_grad * w6) * sigmoid_derivative(h2)
+
+            dw1 = h1_grad * x1
+            dw2 = h1_grad * x2
+            db1 = h1_grad
+
+            dw3 = h2_grad * x1
+            dw4 = h2_grad * x2
+            db2 = h2_grad
+
+            # 3. WEIGHT UPDATES
+            w5 -= learning_rate * dw5
+            w6 -= learning_rate * dw6
+            b3 -= learning_rate * db3
+
+            w1 -= learning_rate * dw1
+            w2 -= learning_rate * dw2
+            b1 -= learning_rate * db1
+
+            w3 -= learning_rate * dw3
+            w4 -= learning_rate * dw4
+            b2 -= learning_rate * db2
+
+        if epoch % 2000 == 0:
+            mse = total_loss / len(X)
+            print(f"  Round {epoch:>5}/{epochs} | mean squared error: {mse:.6f}")
+
+    print("\n" + "=" * 65)
+    print("NETWORK CHECK  |  learned responses")
+    print("=" * 65)
+    print(f"{'Input pair':<20} {'Expected':<10} {'Confidence':<15} {'Output class':<15}")
+    print("-" * 65)
+    for (x1, x2), target in zip(X, Y):
+        h1 = sigmoid(x1 * w1 + x2 * w2 + b1)
+        h2 = sigmoid(x1 * w3 + x2 * w4 + b2)
+        out = sigmoid(h1 * w5 + h2 * w6 + b3)
+        pred = 1 if out >= 0.5 else 0
+        print(f"[{int(x1)}, {int(x2)}]{'':<14} {int(target):<10} {out:<15.4f} {pred:<15}")
+
+    # Interactive query
+    print("\n" + "-" * 65)
+    query_raw = input("Try another input pair (x1 x2), or press Enter to finish: ").strip()
+    if query_raw:
+        try:
+            qx1, qx2 = [float(p) for p in query_raw.replace(",", " ").split()][:2]
+            qh1 = sigmoid(qx1 * w1 + qx2 * w2 + b1)
+            qh2 = sigmoid(qx1 * w3 + qx2 * w4 + b2)
+            qout = sigmoid(qh1 * w5 + qh2 * w6 + b3)
+            qpred = 1 if qout >= 0.5 else 0
+            print(f"Input [{qx1}, {qx2}] -> confidence {qout:.4f} -> class {qpred}")
+        except Exception as e:
+            print(f"Could not interpret that input ({e})")
+    print("=" * 65)
+
+if __name__ == "__main__":
+    main()
+\end{lstlisting}
+
+\clearpage
+\subsection*{OUTPUT}
+\begin{center}
+    \includegraphics[width=0.95\textwidth,height=0.78\textheight,keepaspectratio]{assets/output_09.png}
+    \par\vspace{4pt}
+    {\small\itshape Output of the Artificial Neural Network practical}
+\end{center}
+
+\clearpage
+\section{Practical 10: K-Means Clustering}
+\label{sec:prac10}
+\subsection*{Theory}
+Partitions observations into clusters by iteratively assigning each observation to its nearest centroid and updating centroids. The program also reports clustering results and inertia.
+\subsection*{Python Program}
+\begin{lstlisting}[style=pythonstyle]
+"""K-Means Clustering - From Scratch."""
+import math
+
+
+def dist(a, b):
+    return math.sqrt(sum((x - y) ** 2 for x, y in zip(a, b)))
+
+
+def main():
+    print("K-MEANS  |  GROUPING BY NEAREST CENTER")
+    n = max(2, int(input("How many observations? ")))
+    d = max(1, int(input("Dimensions per observation? ")))
+    names = [input(f"  Name dimension {j + 1} [X{j + 1}]: ").strip() or f"X{j + 1}" for j in range(d)]
+
+    points = [[float(v) for v in input(f"  Observation {i + 1} ({', '.join(names)}): ").replace(",", " ").split()] for i in range(n)]
+    k = max(1, min(n, int(input(f"How many groups should be formed? (1-{n}): "))))
+
+    centroids = [p[:] for p in points[:k]]
+    assign = [-1] * n
+
+    for it in range(1, 51):
+        new_assign = [min(range(k), key=lambda c: dist(p, centroids[c])) for p in points]
+        new_centroids = []
+        for c in range(k):
+            grp = [points[i] for i in range(n) if new_assign[i] == c]
+            if not grp:
+                far = max(range(n), key=lambda i: dist(points[i], centroids[new_assign[i]]))
+                new_centroids.append(points[far][:])
+            else:
+                new_centroids.append([sum(p[j] for p in grp) / len(grp) for j in range(d)])
+
+        print(f"Round {it:02} | updated centers: {[[round(v, 3) for v in c] for c in new_centroids]}")
+        if new_assign == assign and all(dist(centroids[c], new_centroids[c]) < 1e-9 for c in range(k)):
+            print(f"Centers settled after round {it}.")
+            centroids, assign = new_centroids, new_assign
+            break
+        centroids, assign = new_centroids, new_assign
+
+    wcss = sum(dist(points[i], centroids[assign[i]]) ** 2 for i in range(n))
+    print("\nGROUP ASSIGNMENTS")
+    for c in range(k):
+        members = [i + 1 for i in range(n) if assign[i] == c]
+        print(f"  Group {c + 1} | center {[round(v, 3) for v in centroids[c]]} | observations {members}")
+    print(f"Within-group squared distance: {wcss:.4f}")
+
+
+if __name__ == "__main__":
+    main()
+\end{lstlisting}
+
+\clearpage
+\subsection*{OUTPUT}
+\begin{center}
+    \includegraphics[width=0.95\textwidth,height=0.78\textheight,keepaspectratio]{assets/output_10.png}
+    \par\vspace{4pt}
+    {\small\itshape Output of the K-Means Clustering practical}
+\end{center}
+
+\clearpage
+\section{Practical 11: K-Medoids Clustering}
+\label{sec:prac11}
+\subsection*{Theory}
+Partitions observations around medoids, which are actual data points. An iterative swap procedure seeks a lower-cost set of representative observations.
+\subsection*{Python Program}
+\begin{lstlisting}[style=pythonstyle]
+"""K-Medoids Clustering (PAM) - From Scratch."""
+import math
+
+
+def dist(a, b):
+    return math.sqrt(sum((x - y) ** 2 for x, y in zip(a, b)))
+
+
+def total_cost(dmat, medoids):
+    assign = [min(medoids, key=lambda m: dmat[i][m]) for i in range(len(dmat))]
+    cost = sum(dmat[i][assign[i]] for i in range(len(dmat)))
+    return assign, cost
+
+
+def main():
+    print("K-MEDOIDS  |  GROUPING AROUND REAL OBSERVATIONS")
+    n = max(2, int(input("How many observations are available? ")))
+    d = max(1, int(input("Dimensions recorded for each observation? ")))
+    names = [input(f"  Label dimension {j + 1} [X{j + 1}]: ").strip() or f"X{j + 1}" for j in range(d)]
+
+    points = [[float(v) for v in input(f"  Record {i + 1} ({', '.join(names)}): ").replace(",", " ").split()] for i in range(n)]
+    k = max(1, min(n, int(input(f"Desired group count (1-{n}): "))))
+
+    dmat = [[dist(points[i], points[j]) for j in range(n)] for i in range(n)]
+    medoids = list(range(k))
+    assign, cost = total_cost(dmat, medoids)
+    print(f"\nStarting representatives: {[m + 1 for m in medoids]} | total distance {cost:.4f}")
+
+    for it in range(1, 51):
+        best_m, best_c = None, cost
+        for pos in range(k):
+            for cand in [i for i in range(n) if i not in medoids]:
+                trial = medoids[:]
+                trial[pos] = cand
+                _, c = total_cost(dmat, trial)
+                if c < best_c - 1e-9:
+                    best_c, best_m = c, trial
+        if not best_m:
+            print(f"No better representative swap found after round {it}.")
+            break
+        medoids = best_m
+        assign, cost = total_cost(dmat, medoids)
+        print(f"Round {it:02} | representatives {[m + 1 for m in medoids]} | total distance {cost:.4f}")
+
+    print("\nFINAL GROUPS")
+    for idx, m in enumerate(medoids, start=1):
+        members = [i + 1 for i in range(n) if assign[i] == m]
+        print(f"  Group {idx} | representative record {m + 1}: {points[m]} | members {members}")
+    print(f"Final distance total: {cost:.4f}")
+
+
+if __name__ == "__main__":
+    main()
+\end{lstlisting}
+
+\clearpage
+\subsection*{OUTPUT}
+\begin{center}
+    \includegraphics[width=0.95\textwidth,height=0.78\textheight,keepaspectratio]{assets/output_11.png}
+    \par\vspace{4pt}
+    {\small\itshape Output of the K-Medoids Clustering practical}
+\end{center}
+
+\clearpage
+\section{Practical 12: Agglomerative Clustering: Single Linkage}
+\label{sec:prac12}
+\subsection*{Theory}
+Performs bottom-up hierarchical clustering, merging the two groups with the smallest minimum pairwise distance at each step.
+\subsection*{Python Program}
+\begin{lstlisting}[style=pythonstyle]
+"""Hierarchical Clustering (Single Linkage) - From Scratch."""
+import math
+
+
+def dist(a, b):
+    return math.sqrt(sum((x - y) ** 2 for x, y in zip(a, b)))
+
+
+def main():
+    print("HIERARCHY MAP  |  SINGLE-LINK MERGES")
+    n = max(2, int(input("Observation count: ")))
+    d = max(1, int(input("Measurement dimensions per row: ")))
+    names = [input(f"  Dimension {j + 1} label [X{j + 1}]: ").strip() or f"X{j + 1}" for j in range(d)]
+
+    points = [[float(v) for v in input(f"  Row {i + 1} ({', '.join(names)}): ").replace(",", " ").split()] for i in range(n)]
+    target_k = max(1, min(n, int(input(f"Stop when this many groups remain (1-{n}): "))))
+
+    dmat = [[dist(points[i], points[j]) for j in range(n)] for i in range(n)]
+    clusters = [[i] for i in range(n)]
+
+    step = 0
+    while len(clusters) > target_k:
+        step += 1
+        best_d, pair = float("inf"), (0, 1)
+        for i in range(len(clusters)):
+            for j in range(i + 1, len(clusters)):
+                link_d = min(dmat[a][b] for a in clusters[i] for b in clusters[j])
+                if link_d < best_d:
+                    best_d, pair = link_d, (i, j)
+        a, b = pair
+        merged = sorted(clusters[a] + clusters[b])
+        print(f"Join {step:02}: {[x + 1 for x in clusters[a]]} + {[x + 1 for x in clusters[b]]} | nearest gap {best_d:.4f}")
+        clusters.pop(b)
+        clusters.pop(a)
+        clusters.append(merged)
+
+    print(f"\nRESULTING GROUPS ({target_k})")
+    for idx, c in enumerate(clusters, start=1):
+        print(f"  Branch {idx}: observations {[x + 1 for x in c]}")
+
+
+if __name__ == "__main__":
+    main()
+\end{lstlisting}
+
+\clearpage
+\subsection*{OUTPUT}
+\begin{center}
+    \includegraphics[width=0.95\textwidth,height=0.78\textheight,keepaspectratio]{assets/output_12.png}
+    \par\vspace{4pt}
+    {\small\itshape Output of the Single Linkage Clustering practical}
+\end{center}
+
+\clearpage
+\section{Practical 13: Agglomerative Clustering: Complete Linkage}
+\label{sec:prac13}
+\subsection*{Theory}
+Performs bottom-up hierarchical clustering using the maximum pairwise distance between observations in two groups to determine merge distance.
+\subsection*{Python Program}
+\begin{lstlisting}[style=pythonstyle]
+"""Hierarchical Clustering (Complete Linkage) - From Scratch."""
+import math
+
+
+def dist(a, b):
+    return math.sqrt(sum((x - y) ** 2 for x, y in zip(a, b)))
+
+
+def main():
+    print("HIERARCHY MAP  |  COMPLETE-LINK MERGES")
+    n = max(2, int(input("Observation count: ")))
+    d = max(1, int(input("Measurement dimensions per row: ")))
+    names = [input(f"  Dimension {j + 1} label [X{j + 1}]: ").strip() or f"X{j + 1}" for j in range(d)]
+
+    points = [[float(v) for v in input(f"  Row {i + 1} ({', '.join(names)}): ").replace(",", " ").split()] for i in range(n)]
+    target_k = max(1, min(n, int(input(f"Stop when this many groups remain (1-{n}): "))))
+
+    dmat = [[dist(points[i], points[j]) for j in range(n)] for i in range(n)]
+    clusters = [[i] for i in range(n)]
+
+    step = 0
+    while len(clusters) > target_k:
+        step += 1
+        best_d, pair = float("inf"), (0, 1)
+        for i in range(len(clusters)):
+            for j in range(i + 1, len(clusters)):
+                link_d = max(dmat[a][b] for a in clusters[i] for b in clusters[j])
+                if link_d < best_d:
+                    best_d, pair = link_d, (i, j)
+        a, b = pair
+        merged = sorted(clusters[a] + clusters[b])
+        print(f"Join {step:02}: {[x + 1 for x in clusters[a]]} + {[x + 1 for x in clusters[b]]} | widest gap {best_d:.4f}")
+        clusters.pop(b)
+        clusters.pop(a)
+        clusters.append(merged)
+
+    print(f"\nRESULTING GROUPS ({target_k})")
+    for idx, c in enumerate(clusters, start=1):
+        print(f"  Branch {idx}: observations {[x + 1 for x in c]}")
+
+
+if __name__ == "__main__":
+    main()
+\end{lstlisting}
+
+\clearpage
+\subsection*{OUTPUT}
+\begin{center}
+    \includegraphics[width=0.95\textwidth,height=0.78\textheight,keepaspectratio]{assets/output_13.png}
+    \par\vspace{4pt}
+    {\small\itshape Output of the Complete Linkage Clustering practical}
+\end{center}
+
+\clearpage
+\section{Practical 14: Agglomerative Clustering: Average Linkage}
+\label{sec:prac14}
+\subsection*{Theory}
+Performs bottom-up hierarchical clustering using the mean pairwise distance between observations in two groups to determine merge distance.
+\subsection*{Python Program}
+\begin{lstlisting}[style=pythonstyle]
+"""Hierarchical Clustering (Average Linkage) - From Scratch."""
+import math
+
+
+def dist(a, b):
+    return math.sqrt(sum((x - y) ** 2 for x, y in zip(a, b)))
+
+
+def main():
+    print("HIERARCHY MAP  |  AVERAGE-LINK MERGES")
+    n = max(2, int(input("Observation count: ")))
+    d = max(1, int(input("Measurement dimensions per row: ")))
+    names = [input(f"  Dimension {j + 1} label [X{j + 1}]: ").strip() or f"X{j + 1}" for j in range(d)]
+
+    points = [[float(v) for v in input(f"  Row {i + 1} ({', '.join(names)}): ").replace(",", " ").split()] for i in range(n)]
+    target_k = max(1, min(n, int(input(f"Stop when this many groups remain (1-{n}): "))))
+
+    dmat = [[dist(points[i], points[j]) for j in range(n)] for i in range(n)]
+    clusters = [[i] for i in range(n)]
+
+    step = 0
+    while len(clusters) > target_k:
+        step += 1
+        best_d, pair = float("inf"), (0, 1)
+        for i in range(len(clusters)):
+            for j in range(i + 1, len(clusters)):
+                link_d = sum(dmat[a][b] for a in clusters[i] for b in clusters[j]) / (len(clusters[i]) * len(clusters[j]))
+                if link_d < best_d:
+                    best_d, pair = link_d, (i, j)
+        a, b = pair
+        merged = sorted(clusters[a] + clusters[b])
+        print(f"Join {step:02}: {[x + 1 for x in clusters[a]]} + {[x + 1 for x in clusters[b]]} | mean gap {best_d:.4f}")
+        clusters.pop(b)
+        clusters.pop(a)
+        clusters.append(merged)
+
+    print(f"\nRESULTING GROUPS ({target_k})")
+    for idx, c in enumerate(clusters, start=1):
+        print(f"  Branch {idx}: observations {[x + 1 for x in c]}")
+
+
+if __name__ == "__main__":
+    main()
+\end{lstlisting}
+
+\clearpage
+\subsection*{OUTPUT}
+\begin{center}
+    \includegraphics[width=0.95\textwidth,height=0.78\textheight,keepaspectratio]{assets/output_14.png}
+    \par\vspace{4pt}
+    {\small\itshape Output of the Average Linkage Clustering practical}
+\end{center}
+
+\clearpage
+\section{Practical 15: DBSCAN Clustering}
+\label{sec:prac15}
+\subsection*{Theory}
+Groups observations by density using an epsilon neighborhood and a minimum-neighbor threshold. The practical distinguishes core, border, and noise observations.
+\subsection*{Python Program}
+\begin{lstlisting}[style=pythonstyle]
+"""DBSCAN Clustering - From Scratch."""
+import math
+from collections import deque
+
+
+def dist(a, b):
+    return math.sqrt(sum((x - y) ** 2 for x, y in zip(a, b)))
+
+
+def main():
+    print("DENSITY SCAN  |  CORE, EDGE & OUTLIER REVIEW")
+    n = max(2, int(input("How many observations should be scanned? ")))
+    d = max(1, int(input("Dimensions recorded per observation? ")))
+    names = [input(f"  Dimension {j + 1} label [X{j + 1}]: ").strip() or f"X{j + 1}" for j in range(d)]
+
+    points = [[float(v) for v in input(f"  Record {i + 1} ({', '.join(names)}): ").replace(",", " ").split()] for i in range(n)]
+    eps = max(1e-9, float(input("Neighborhood radius (epsilon): ")))
+    min_pts = max(1, int(input("Minimum neighbors for a core point: ")))
+
+    neighbors = [[j for j in range(n) if dist(points[i], points[j]) <= eps + 1e-12] for i in range(n)]
+    is_core = [len(nb) >= min_pts for nb in neighbors]
+    labels = [None] * n
+    cid = 0
+
+    for i in range(n):
+        if labels[i] is not None:
+            continue
+        if not is_core[i]:
+            labels[i] = -1
+            continue
+        cid += 1
+        labels[i] = cid
+        q = deque(neighbors[i])
+        while q:
+            nb = q.popleft()
+            if labels[nb] == -1:
+                labels[nb] = cid
+            elif labels[nb] is None:
+                labels[nb] = cid
+                if is_core[nb]:
+                    q.extend(x for x in neighbors[nb] if labels[x] in (None, -1))
+
+    print("\nNEIGHBORHOOD AUDIT")
+    for i in range(n):
+        role = "Core" if is_core[i] else ("Border" if labels[i] != -1 else "Noise")
+        print(f"  Record {i + 1}: {role:<6} | group {'Outlier' if labels[i] == -1 else labels[i]} | nearby {[x + 1 for x in neighbors[i]]}")
+
+    print("\nDENSITY GROUPS")
+    for c in sorted(set(l for l in labels if l != -1)):
+        print(f"  Group {c}: records {[i + 1 for i, l in enumerate(labels) if l == c]}")
+    print(f"  Unassigned outliers: {[i + 1 for i, l in enumerate(labels) if l == -1]}")
+
+
+if __name__ == "__main__":
+    main()
+\end{lstlisting}
+
+\clearpage
+\subsection*{OUTPUT}
+\begin{center}
+    \includegraphics[width=0.95\textwidth,height=0.78\textheight,keepaspectratio]{assets/output_15.png}
+    \par\vspace{4pt}
+    {\small\itshape Output of the DBSCAN Clustering practical}
+\end{center}
+
+\clearpage
+\section{Practical 16: Principal Component Analysis}
+\label{sec:prac16}
+\subsection*{Theory}
+Reduces feature dimensionality by centering the data, calculating its covariance matrix, and finding principal directions through Jacobi eigenvalue decomposition.
+\subsection*{Python Program}
+\begin{lstlisting}[style=pythonstyle]
+"""Principal Component Analysis (PCA) - From Scratch."""
+import math
+
+
+def jacobi_eigen(mat, sweeps=80):
+    d = len(mat)
+    A = [row[:] for row in mat]
+    V = [[1.0 if i == j else 0.0 for j in range(d)] for i in range(d)]
+    for _ in range(sweeps):
+        p, q, mx = 0, 1, 0.0
+        for i in range(d):
+            for j in range(i + 1, d):
+                if abs(A[i][j]) > mx:
+                    p, q, mx = i, j, abs(A[i][j])
+        if mx < 1e-10:
+            break
+        theta = math.pi / 4.0 if abs(A[p][p] - A[q][q]) < 1e-15 else 0.5 * math.atan2(2 * A[p][q], A[p][p] - A[q][q])
+        c, s = math.cos(theta), math.sin(theta)
+        app, aqq, apq = A[p][p], A[q][q], A[p][q]
+        A[p][p] = c * c * app + 2 * c * s * apq + s * s * aqq
+        A[q][q] = s * s * app - 2 * c * s * apq + c * c * aqq
+        A[p][q] = A[q][p] = 0.0
+        for r in range(d):
+            if r != p and r != q:
+                arp, arq = A[r][p], A[r][q]
+                A[r][p] = A[p][r] = c * arp + s * arq
+                A[r][q] = A[q][r] = -s * arp + c * arq
+        for r in range(d):
+            vrp, vrq = V[r][p], V[r][q]
+            V[r][p], V[r][q] = c * vrp + s * vrq, -s * vrp + c * vrq
+    return [A[i][i] for i in range(d)], [[V[r][c] for r in range(d)] for c in range(d)]
+
+
+def main():
+    print("PCA WORKSHEET  |  FINDING THE MAIN DIRECTIONS")
+    n = max(2, int(input("How many observations are in the table? ")))
+    d = max(2, int(input("How many measurements per observation? ")))
+    names = [input(f"  Measurement {j + 1} name [X{j + 1}]: ").strip() or f"X{j + 1}" for j in range(d)]
+
+    X = [[float(v) for v in input(f"  Observation {i + 1} ({', '.join(names)}): ").replace(",", " ").split()] for i in range(n)]
+    k = max(1, min(d, int(input(f"How many summary directions should remain? (1-{d}): "))))
+
+    means = [sum(X[i][j] for i in range(n)) / n for j in range(d)]
+    Xc = [[X[i][j] - means[j] for j in range(d)] for i in range(n)]
+    cov = [[sum(Xc[r][i] * Xc[r][j] for r in range(n)) / (n - 1) for j in range(d)] for i in range(d)]
+
+    evals, evecs = jacobi_eigen(cov)
+    pairs = sorted(zip(evals, evecs), key=lambda p: p[0], reverse=True)
+    tot = sum(max(0.0, p[0]) for p in pairs)
+
+    print("\nMEASUREMENT COVARIANCE")
+    for row in cov:
+        print(" ", [round(v, 4) for v in row])
+
+    print("\nDIRECTIONS RANKED BY EXPLAINED VARIATION")
+    for idx, (val, vec) in enumerate(pairs, start=1):
+        pct = (max(0.0, val) / tot * 100.0) if tot > 1e-12 else (100.0 / d)
+        print(f"  Axis {idx}: strength {val:.4f} ({pct:.2f}%) | direction {[round(v, 4) for v in vec]}")
+
+    top_vecs = [p[1] for p in pairs[:k]]
+    print(f"\nLOWER-DIMENSION VIEW  |  {k} direction(s)")
+    for i, row in enumerate(Xc, start=1):
+        proj = [round(sum(row[j] * top_vecs[c][j] for j in range(d)), 4) for c in range(k)]
+        print(f"  Observation {i}: {proj}")
+
+
+if __name__ == "__main__":
+    main()
+\end{lstlisting}
+
+\clearpage
+\subsection*{OUTPUT}
+\begin{center}
+    \includegraphics[width=0.95\textwidth,height=0.78\textheight,keepaspectratio]{assets/output_16.png}
+    \par\vspace{4pt}
+    {\small\itshape Output of the Principal Component Analysis practical}
+\end{center}
+
+\end{document}

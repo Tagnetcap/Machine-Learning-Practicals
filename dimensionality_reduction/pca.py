@@ -32,13 +32,13 @@ def jacobi_eigen(mat, sweeps=80):
 
 
 def main():
-    print("=== Principal Component Analysis (PCA) ===")
-    n = max(2, int(input("Number of records: ")))
-    d = max(2, int(input("Number of features: ")))
-    names = [input(f"  Feature {j + 1} [X{j + 1}]: ").strip() or f"X{j + 1}" for j in range(d)]
+    print("PCA WORKSHEET  |  FINDING THE MAIN DIRECTIONS")
+    n = max(2, int(input("How many observations are in the table? ")))
+    d = max(2, int(input("How many measurements per observation? ")))
+    names = [input(f"  Measurement {j + 1} name [X{j + 1}]: ").strip() or f"X{j + 1}" for j in range(d)]
 
-    X = [[float(v) for v in input(f"  Record {i + 1} ({', '.join(names)}): ").replace(",", " ").split()] for i in range(n)]
-    k = max(1, min(d, int(input(f"Number of principal components K (1 to {d}): "))))
+    X = [[float(v) for v in input(f"  Observation {i + 1} ({', '.join(names)}): ").replace(",", " ").split()] for i in range(n)]
+    k = max(1, min(d, int(input(f"How many summary directions should remain? (1-{d}): "))))
 
     means = [sum(X[i][j] for i in range(n)) / n for j in range(d)]
     Xc = [[X[i][j] - means[j] for j in range(d)] for i in range(n)]
@@ -48,20 +48,20 @@ def main():
     pairs = sorted(zip(evals, evecs), key=lambda p: p[0], reverse=True)
     tot = sum(max(0.0, p[0]) for p in pairs)
 
-    print("\nCovariance Matrix:")
+    print("\nMEASUREMENT COVARIANCE")
     for row in cov:
         print(" ", [round(v, 4) for v in row])
 
-    print("\nPrincipal Components:")
+    print("\nDIRECTIONS RANKED BY EXPLAINED VARIATION")
     for idx, (val, vec) in enumerate(pairs, start=1):
         pct = (max(0.0, val) / tot * 100.0) if tot > 1e-12 else (100.0 / d)
-        print(f"  PC{idx}: Eigenvalue = {val:.4f} ({pct:.2f}% var) | Vector = {[round(v, 4) for v in vec]}")
+        print(f"  Axis {idx}: strength {val:.4f} ({pct:.2f}%) | direction {[round(v, 4) for v in vec]}")
 
     top_vecs = [p[1] for p in pairs[:k]]
-    print(f"\nReduced Dataset (K = {k}):")
+    print(f"\nLOWER-DIMENSION VIEW  |  {k} direction(s)")
     for i, row in enumerate(Xc, start=1):
         proj = [round(sum(row[j] * top_vecs[c][j] for j in range(d)), 4) for c in range(k)]
-        print(f"  Record {i}: {proj}")
+        print(f"  Observation {i}: {proj}")
 
 
 if __name__ == "__main__":

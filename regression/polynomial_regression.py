@@ -1,57 +1,104 @@
-"""Polynomial Regression (Normal Equation + Gauss-Jordan) - From Scratch."""
-import math
+"""
+Practical: Polynomial Regression from Scratch
+Description:
+    Models non-linear relationships by fitting a polynomial curve of degree d:
+    y = w0 + w1*x + w2*x^2 + ... + wd*x^d
+    Uses gradient descent to optimize polynomial coefficients.
+    Accepts interactive user input for training data, degree, and prediction.
+"""
 
-
-def solve_gauss_jordan(A, b):
-    m = len(b)
-    aug = [A[i][:] + [b[i]] for i in range(m)]
-    for col in range(m):
-        piv = max(range(col, m), key=lambda r: abs(aug[r][col]))
-        aug[col], aug[piv] = aug[piv], aug[col]
-        div = aug[col][col] if abs(aug[col][col]) > 1e-12 else 1e-12
-        aug[col] = [v / div for v in aug[col]]
-        for r in range(m):
-            if r != col:
-                f = aug[r][col]
-                aug[r] = [aug[r][j] - f * aug[col][j] for j in range(m + 1)]
-    return [aug[i][m] for i in range(m)]
-
+def parse_float_list(prompt_text, default_list):
+    default_str = ", ".join(str(v) for v in default_list)
+    raw = input(f"{prompt_text} [default: {default_str}]: ").strip()
+    if not raw:
+        return default_list
+    try:
+        parts = raw.replace(",", " ").split()
+        return [float(p) for p in parts]
+    except ValueError:
+        print("  Invalid format. Using default values.")
+        return default_list
 
 def main():
-    print("=== Polynomial Regression ===")
-    n = max(2, int(input("Number of records: ")))
-    feat = input("Feature name [X]: ").strip() or "X"
-    target = input("Target name [Y]: ").strip() or "Y"
+    print("=" * 60)
+    print("               CURVED TREND FITTER")
+    print("=" * 60)
 
-    x_vals, y_vals = [], []
-    for i in range(n):
-        x, y = [float(v) for v in input(f"  Record {i + 1} ({feat} {target}): ").replace(",", " ").split()]
-        x_vals.append(x)
-        y_vals.append(y)
+    # Degree input
+    raw_deg = input("Curve complexity / degree [2]: ").strip()
+    try:
+        degree = int(raw_deg) if raw_deg else 2
+        if degree < 1:
+            print("Degree must be positive; switching to degree 2.")
+            degree = 2
+    except ValueError:
+        print("That degree was not recognized; using 2.")
+        degree = 2
 
-    deg = max(1, min(n - 1, int(input(f"Polynomial degree (1 to {n - 1}): "))))
+    # Data inputs
+    print("\n--- OBSERVATION SET ---")
+    X = parse_float_list("Input measurements", [1, 2, 3, 4, 5])
+    Y = parse_float_list("Observed outcomes", [3, 7, 15, 27, 43])
 
-    # Build Vandermonde matrix X and solve (X^T X) w = X^T y
-    X = [[x ** p for p in range(deg + 1)] for x in x_vals]
-    m = deg + 1
-    XtX = [[sum(X[r][i] * X[r][j] for r in range(n)) for j in range(m)] for i in range(m)]
-    Xty = [sum(X[r][i] * y_vals[r] for r in range(n)) for i in range(m)]
-    w = solve_gauss_jordan(XtX, Xty)
+    if len(X) != len(Y) or len(X) <= degree:
+        print(f"At least {degree + 1} paired observations are required.")
+        print("Restoring the example data.")
+        X = [1.0, 2.0, 3.0, 4.0, 5.0]
+        Y = [3.0, 7.0, 15.0, 27.0, 43.0]
 
-    preds = [sum(w[p] * (x ** p) for p in range(m)) for x in x_vals]
-    mse = sum((y - yh) ** 2 for y, yh in zip(y_vals, preds)) / n
-    y_mean = sum(y_vals) / n
-    ss_tot = sum((y - y_mean) ** 2 for y in y_vals)
-    r2 = 1.0 - (mse * n / ss_tot) if abs(ss_tot) > 1e-12 else 1.0
+    # Query input
+    raw_new_x = input("\nInput value for estimation [6]: ").strip()
+    try:
+        new_x = float(raw_new_x) if raw_new_x else 6.0
+    except ValueError:
+        print("That input is not numeric; using 6.0.")
+        new_x = 6.0
 
-    eq = " + ".join(f"{w[p]:.4f}*{feat}^{p}" if p > 0 else f"{w[0]:.4f}" for p in range(m))
-    print(f"\nEquation: {target} = {eq}")
-    print(f"MSE = {mse:.4f} | RMSE = {math.sqrt(mse):.4f} | R^2 = {r2:.4f}")
+    raw_lr = input("Adjustment step size [0.001]: ").strip()
+    learning_rate = float(raw_lr) if raw_lr else 0.001
 
-    new_x = float(input(f"\nEnter new {feat} to predict {target}: "))
-    pred = sum(w[p] * (new_x ** p) for p in range(m))
-    print(f"Predicted {target} = {pred:.4f}")
+    raw_epochs = input("Optimization passes [15000]: ").strip()
+    epochs = int(raw_epochs) if raw_epochs else 15000
 
+    weights = [0.0] * (degree + 1)
+
+    print("\n" + "-" * 60)
+    print("PAIRED OBSERVATIONS")
+    for xi, yi in zip(X, Y):
+        print(f"  input={xi}  outcome={yi}")
+
+    # Gradient Descent
+    for epoch in range(epochs):
+        gradients = [0.0] * (degree + 1)
+
+        for i in range(len(X)):
+            x = X[i]
+            actual = Y[i]
+
+            pred = sum(weights[j] * (x ** j) for j in range(degree + 1))
+            error = pred - actual
+
+            for j in range(degree + 1):
+                gradients[j] += error * (x ** j)
+
+        for j in range(degree + 1):
+            weights[j] -= (learning_rate * gradients[j]) / len(X)
+
+    print("\nCURVE COEFFICIENTS")
+    for j in range(degree + 1):
+        print(f"  power {j:<2} contribution : {weights[j]:.4f}")
+
+    poly_terms = " + ".join([
+        f"{weights[j]:.2f}*x^{j}" if j > 1 else (f"{weights[j]:.2f}*x" if j == 1 else f"{weights[j]:.2f}")
+        for j in range(degree + 1)
+    ])
+    print(f"Curve equation: outcome = {poly_terms}")
+
+    # Predict for new value
+    pred_new = sum(weights[j] * (new_x ** j) for j in range(degree + 1))
+    print("-" * 60)
+    print(f"Estimated outcome at {new_x}: {pred_new:.2f}")
+    print("=" * 60)
 
 if __name__ == "__main__":
     main()

@@ -13,18 +13,18 @@ def total_cost(dmat, medoids):
 
 
 def main():
-    print("=== K-Medoids Clustering (PAM) ===")
-    n = max(2, int(input("Number of points: ")))
-    d = max(1, int(input("Number of features: ")))
-    names = [input(f"  Feature {j + 1} [X{j + 1}]: ").strip() or f"X{j + 1}" for j in range(d)]
+    print("K-MEDOIDS  |  GROUPING AROUND REAL OBSERVATIONS")
+    n = max(2, int(input("How many observations are available? ")))
+    d = max(1, int(input("Dimensions recorded for each observation? ")))
+    names = [input(f"  Label dimension {j + 1} [X{j + 1}]: ").strip() or f"X{j + 1}" for j in range(d)]
 
-    points = [[float(v) for v in input(f"  Point {i + 1} ({', '.join(names)}): ").replace(",", " ").split()] for i in range(n)]
-    k = max(1, min(n, int(input(f"Number of clusters K (1 to {n}): "))))
+    points = [[float(v) for v in input(f"  Record {i + 1} ({', '.join(names)}): ").replace(",", " ").split()] for i in range(n)]
+    k = max(1, min(n, int(input(f"Desired group count (1-{n}): "))))
 
     dmat = [[dist(points[i], points[j]) for j in range(n)] for i in range(n)]
     medoids = list(range(k))
     assign, cost = total_cost(dmat, medoids)
-    print(f"\nInitial Medoids = {[m + 1 for m in medoids]} | Cost = {cost:.4f}")
+    print(f"\nStarting representatives: {[m + 1 for m in medoids]} | total distance {cost:.4f}")
 
     for it in range(1, 51):
         best_m, best_c = None, cost
@@ -36,17 +36,17 @@ def main():
                 if c < best_c - 1e-9:
                     best_c, best_m = c, trial
         if not best_m:
-            print(f"Converged at iteration {it}.")
+            print(f"No better representative swap found after round {it}.")
             break
         medoids = best_m
         assign, cost = total_cost(dmat, medoids)
-        print(f"Iteration {it}: Medoids = {[m + 1 for m in medoids]} | Cost = {cost:.4f}")
+        print(f"Round {it:02} | representatives {[m + 1 for m in medoids]} | total distance {cost:.4f}")
 
-    print("\nFinal Clusters:")
+    print("\nFINAL GROUPS")
     for idx, m in enumerate(medoids, start=1):
         members = [i + 1 for i in range(n) if assign[i] == m]
-        print(f"  Cluster {idx} (Medoid P{m + 1}: {points[m]}): Points {members}")
-    print(f"Final Total Cost = {cost:.4f}")
+        print(f"  Group {idx} | representative record {m + 1}: {points[m]} | members {members}")
+    print(f"Final distance total: {cost:.4f}")
 
 
 if __name__ == "__main__":

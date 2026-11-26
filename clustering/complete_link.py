@@ -7,13 +7,13 @@ def dist(a, b):
 
 
 def main():
-    print("=== Hierarchical Clustering: Complete Linkage ===")
-    n = max(2, int(input("Number of points: ")))
-    d = max(1, int(input("Number of features: ")))
-    names = [input(f"  Feature {j + 1} [X{j + 1}]: ").strip() or f"X{j + 1}" for j in range(d)]
+    print("HIERARCHY MAP  |  COMPLETE-LINK MERGES")
+    n = max(2, int(input("Observation count: ")))
+    d = max(1, int(input("Measurement dimensions per row: ")))
+    names = [input(f"  Dimension {j + 1} label [X{j + 1}]: ").strip() or f"X{j + 1}" for j in range(d)]
 
-    points = [[float(v) for v in input(f"  Point {i + 1} ({', '.join(names)}): ").replace(",", " ").split()] for i in range(n)]
-    target_k = max(1, min(n, int(input(f"Target clusters K (1 to {n}): "))))
+    points = [[float(v) for v in input(f"  Row {i + 1} ({', '.join(names)}): ").replace(",", " ").split()] for i in range(n)]
+    target_k = max(1, min(n, int(input(f"Stop when this many groups remain (1-{n}): "))))
 
     dmat = [[dist(points[i], points[j]) for j in range(n)] for i in range(n)]
     clusters = [[i] for i in range(n)]
@@ -29,14 +29,14 @@ def main():
                     best_d, pair = link_d, (i, j)
         a, b = pair
         merged = sorted(clusters[a] + clusters[b])
-        print(f"Step {step}: Merge {[x + 1 for x in clusters[a]]} & {[x + 1 for x in clusters[b]]} (dist = {best_d:.4f})")
+        print(f"Join {step:02}: {[x + 1 for x in clusters[a]]} + {[x + 1 for x in clusters[b]]} | widest gap {best_d:.4f}")
         clusters.pop(b)
         clusters.pop(a)
         clusters.append(merged)
 
-    print(f"\nFinal {target_k} Clusters:")
+    print(f"\nRESULTING GROUPS ({target_k})")
     for idx, c in enumerate(clusters, start=1):
-        print(f"  Cluster {idx}: Points {[x + 1 for x in c]}")
+        print(f"  Branch {idx}: observations {[x + 1 for x in c]}")
 
 
 if __name__ == "__main__":

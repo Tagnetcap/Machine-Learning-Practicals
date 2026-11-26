@@ -1,98 +1,146 @@
-"""Decision Tree Classifier (ID3 Entropy & Information Gain) - From Scratch."""
-import math
-from collections import Counter
+"""
+Practical: Decision Tree Classifier from Scratch (Gini Impurity)
+Description:
+    Builds a decision tree by evaluating candidate split thresholds using Gini Impurity.
+    Gini Impurity = 1 - sum(p_i^2).
+    Selects the threshold that minimizes weighted Gini score.
+    Accepts interactive user input for training dataset and test values.
+"""
 
-
-def entropy(labels):
-    n = len(labels)
-    return -sum((c / n) * math.log2(c / n) for c in Counter(labels).values() if c > 0)
-
-
-def is_numeric(vals):
+def parse_float_list(prompt_text, default_list):
+    default_str = ", ".join(str(v) for v in default_list)
+    raw = input(f"{prompt_text} [default: {default_str}]: ").strip()
+    if not raw:
+        return default_list
     try:
-        return all(math.isfinite(float(v)) for v in vals)
+        parts = raw.replace(",", " ").split()
+        return [float(p) for p in parts]
     except ValueError:
-        return False
+        print("  Invalid format. Using default values.")
+        return default_list
 
+def calculate_gini(groups):
+    total_samples = sum(len(g) for g in groups)
+    if total_samples == 0:
+        return 0.0
 
-def build_tree(rows, labels, feats, names, num_flags, depth=0):
-    if len(set(labels)) == 1 or not feats or depth >= 8:
-        return Counter(labels).most_common(1)[0][0]
+    gini_score = 0.0
+    for group in groups:
+        group_size = len(group)
+        if group_size == 0:
+            continue
 
-    parent_ent = entropy(labels)
-    best_gain, best_split = -1.0, None
+        label_counts = {}
+        for row in group:
+            lbl = row[1]
+            label_counts[lbl] = label_counts.get(lbl, 0) + 1
 
-    for f in feats:
-        if num_flags[f]:
-            vals = sorted(set(float(r[f]) for r in rows))
-            for i in range(len(vals) - 1):
-                th = (vals[i] + vals[i + 1]) / 2.0
-                left = [idx for idx, r in enumerate(rows) if float(r[f]) <= th]
-                right = [idx for idx, r in enumerate(rows) if float(r[f]) > th]
-                if not left or not right:
-                    continue
-                g = parent_ent - (len(left) * entropy([labels[k] for k in left]) + len(right) * entropy([labels[k] for k in right])) / len(rows)
-                if g > best_gain:
-                    best_gain, best_split = g, ("num", f, th, (left, right))
-        else:
-            groups = {}
-            for idx, r in enumerate(rows):
-                groups.setdefault(r[f], []).append(idx)
-            if len(groups) < 2:
-                continue
-            g = parent_ent - sum((len(ix) / len(rows)) * entropy([labels[k] for k in ix]) for ix in groups.values())
-            if g > best_gain:
-                best_gain, best_split = g, ("cat", f, None, groups)
-        if depth == 0 and best_split and best_split[1] == f:
-            print(f"  Root IG({names[f]}) = {best_gain:.4f}")
+        impurity = 1.0 - sum((count / group_size) ** 2 for count in label_counts.values())
+        gini_score += (group_size / total_samples) * impurity
 
-    if not best_split or best_gain <= 1e-12:
-        return Counter(labels).most_common(1)[0][0]
+    return gini_score
 
-    kind, f, th, part = best_split
-    if kind == "num":
-        l_idx, r_idx = part
-        return (names[f], f, th,
-                build_tree([rows[i] for i in l_idx], [labels[i] for i in l_idx], feats, names, num_flags, depth + 1),
-                build_tree([rows[i] for i in r_idx], [labels[i] for i in r_idx], feats, names, num_flags, depth + 1))
+def split_dataset(dataset, threshold):
+    left = [row for row in dataset if row[0] < threshold]
+    right = [row for row in dataset if row[0] >= threshold]
+    return left, right
 
-    rem = [x for x in feats if x != f]
-    branches = {val: build_tree([rows[i] for i in ix], [labels[i] for i in ix], rem, names, num_flags, depth + 1) for val, ix in part.items()}
-    return (names[f], f, Counter(labels).most_common(1)[0][0], branches)
+def find_best_split(dataset):
+    unique_values = sorted(list(set(row[0] for row in dataset)))
+    best_threshold = None
+    best_gini = float("inf")
+    best_groups = None
 
+    print(f"\n{'Cut value':<15} {'Below cut':<20} {'At/above cut':<20} {'Gini score':<15}")
+    print("-" * 70)
 
-def predict(node, sample):
-    if isinstance(node, str):
-        return node
-    if isinstance(node[2], float):
-        return predict(node[3] if float(sample[node[1]]) <= node[2] else node[4], sample)
-    return predict(node[3].get(sample[node[1]], node[2]), sample)
+    for i in range(len(unique_values) - 1):
+        threshold = (unique_values[i] + unique_values[i + 1]) / 2.0
+        left, right = split_dataset(dataset, threshold)
+        gini = calculate_gini([left, right])
 
+        left_str = f"{[r[0] for r in left]}"
+        right_str = f"{[r[0] for r in right]}"
+        print(f"{threshold:<15.2f} {left_str:<20} {right_str:<20} {gini:<15.4f}")
+
+        if gini < best_gini:
+            best_gini = gini
+            best_threshold = threshold
+            best_groups = (left, right)
+
+    return best_threshold, best_gini, best_groups
+
+def majority_class(group):
+    if not group:
+        return "Unknown"
+    counts = {}
+    for row in group:
+        counts[row[1]] = counts.get(row[1], 0) + 1
+    return max(counts, key=counts.get)
 
 def main():
-    print("=== Decision Tree Classifier (ID3) ===")
-    n = max(2, int(input("Number of records: ")))
-    d = max(1, int(input("Number of features: ")))
-    names = [input(f"  Feature {j + 1} [F{j + 1}]: ").strip() or f"F{j + 1}" for j in range(d)]
-    target = input("Target name [Class]: ").strip() or "Class"
+    print("=" * 70)
+    print("              DECISION RULE BUILDER | GINI SCORE")
+    print("=" * 70)
 
-    rows, labels = [], []
-    for i in range(n):
-        toks = input(f"  Record {i + 1} ({', '.join(names)}, {target}): ").replace(",", " ").split()
-        rows.append(toks[:d])
-        labels.append(toks[d])
+    default_data = [
+        [2.0, "Fail"],
+        [3.0, "Fail"],
+        [4.0, "Fail"],
+        [7.0, "Pass"],
+        [8.0, "Pass"],
+        [9.0, "Pass"]
+    ]
 
-    num_flags = [is_numeric([r[j] for r in rows]) for j in range(d)]
-    print(f"\nParent Entropy H(S) = {entropy(labels):.4f}")
-    tree = build_tree(rows, labels, list(range(d)), names, num_flags)
-    print("Tree:", tree)
+    choice = input("Load your own examples? (y/n, default n): ").strip().lower()
+    if choice == 'y':
+        try:
+            n_points = int(input("How many examples should be added? [6]: ").strip() or "6")
+            print("Format each example as: <measurement> <outcome> (for example: 2.5 Fail)")
+            custom_data = []
+            for i in range(n_points):
+                entry = input(f"  Example {i + 1} >> ").strip().split()
+                if len(entry) >= 2:
+                    custom_data.append([float(entry[0]), entry[1]])
+            if len(custom_data) >= 2:
+                data = custom_data
+            else:
+                print("Not enough usable examples; the built-in set will be used.")
+                data = default_data
+        except Exception as e:
+            print(f"Input could not be read ({e}); switching to the built-in set.")
+            data = default_data
+    else:
+        data = default_data
 
-    acc = sum(1 for r, y in zip(rows, labels) if predict(tree, r) == y) / n * 100
-    print(f"Training Accuracy = {acc:.2f}%")
+    test_cases = parse_float_list("Which measurements should the rule check?", [3.5, 5.0, 8.5])
 
-    sample = input(f"\nEnter new sample ({', '.join(names)}): ").replace(",", " ").split()
-    print(f"Predicted {target} = {predict(tree, sample)}")
+    print("\n" + "-" * 70)
+    print("OBSERVATIONS  |  measurement -> outcome")
+    for row in data:
+        print(f"  {row[0]} -> {row[1]}")
 
+    best_thresh, best_gini, groups = find_best_split(data)
+
+    if best_thresh is None:
+        print("\nNo decision boundary found: every example has the same measurement.")
+        return
+
+    left, right = groups
+
+    print("-" * 70)
+    print(f"Chosen rule             : measurement < {best_thresh:.2f}")
+    print(f"Best impurity score     : {best_gini:.4f}")
+    print(f"Below the cut           : {majority_class(left)}  | values: {[r[0] for r in left]}")
+    print(f"At or above the cut     : {majority_class(right)} | values: {[r[0] for r in right]}")
+    print("=" * 70)
+
+    # Test predictions
+    print("\nRULE CHECKS")
+    for val in test_cases:
+        pred = majority_class(left) if val < best_thresh else majority_class(right)
+        print(f"  measurement {val}  =>  {pred}")
+    print("=" * 70)
 
 if __name__ == "__main__":
     main()

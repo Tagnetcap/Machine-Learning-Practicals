@@ -119,6 +119,8 @@ python clustering/dbscan.py
 python dimensionality_reduction/pca.py
 ```
 
+Plain terminal-output screenshots for all 16 practicals are saved as `assets/output_01.png` through `assets/output_16.png`.
+
 ---
 
 ## Example Terminal Interaction
